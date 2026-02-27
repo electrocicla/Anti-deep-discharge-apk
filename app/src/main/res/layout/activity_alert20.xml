@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--  Alert 20 % – charge to 80%  -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@color/alert20_bg"
+    android:padding="32dp">
+
+    <!-- Big battery icon -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🔋"
+        android:textSize="80sp"
+        android:layout_marginBottom="24dp" />
+
+    <!-- Battery percentage badge -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="20%"
+        android:textColor="@color/text_white"
+        android:textSize="48sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="3dp"
+        android:background="@color/text_white"
+        android:layout_marginBottom="32dp"
+        android:alpha="0.5" />
+
+    <!-- Primary message (language-detected) -->
+    <TextView
+        android:id="@+id/tv_primary_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/alert20_en"
+        android:textColor="@color/text_white"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:layout_marginBottom="20dp" />
+
+    <!-- Secondary message (other language) -->
+    <TextView
+        android:id="@+id/tv_secondary_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/alert20_es"
+        android:textColor="#CCFFFFFF"
+        android:textSize="18sp"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:layout_marginBottom="40dp" />
+
+    <!-- Dismiss button -->
+    <Button
+        android:id="@+id/btn_dismiss"
+        android:layout_width="220dp"
+        android:layout_height="56dp"
+        android:text="OK – I will charge now  /  Voy a cargar ahora"
+        android:textSize="13sp"
+        android:backgroundTint="@color/btn_ok"
+        android:textColor="@color/text_white" />
+
+</LinearLayout>

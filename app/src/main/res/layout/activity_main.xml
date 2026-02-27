@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--  Main / setup screen  -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_dark"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:gravity="center_horizontal">
+
+        <!-- App icon / title -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🔋 Anti Deep Discharge"
+            android:textColor="@color/text_white"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Protección avanzada de batería  |  Advanced Battery Protection"
+            android:textColor="@color/text_gray"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:layout_marginBottom="32dp" />
+
+        <!-- Status section ──────────────────────────────────────── -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="STATUS / ESTADO"
+            android:textColor="@color/text_gray"
+            android:textSize="12sp"
+            android:letterSpacing="0.15"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tv_service_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⏳ Checking service…"
+            android:textColor="@color/text_white"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:background="@color/card_bg"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tv_overlay_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⏳ Checking overlay…"
+            android:textColor="@color/text_white"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:background="@color/card_bg"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tv_admin_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="⏳ Checking admin…"
+            android:textColor="@color/text_white"
+            android:textSize="14sp"
+            android:padding="12dp"
+            android:background="@color/card_bg"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Setup buttons ────────────────────────────────────────── -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SETUP STEPS / PASOS DE CONFIGURACIÓN"
+            android:textColor="@color/text_gray"
+            android:textSize="12sp"
+            android:letterSpacing="0.15"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btn_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="1. Grant Overlay Permission  /  Permiso de superposición"
+            android:textSize="12sp"
+            android:backgroundTint="@color/btn_primary"
+            android:layout_marginBottom="10dp" />
+
+        <Button
+            android:id="@+id/btn_admin"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="2. Activate Device Admin  /  Activar Admin. del dispositivo"
+            android:textSize="12sp"
+            android:backgroundTint="@color/btn_primary"
+            android:layout_marginBottom="10dp" />
+
+        <Button
+            android:id="@+id/btn_battery_opt"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="3. Disable Battery Optimisation  /  Deshabilitar opt. de batería"
+            android:textSize="12sp"
+            android:backgroundTint="@color/btn_primary"
+            android:layout_marginBottom="32dp" />
+
+        <!-- Info ─────────────────────────────────────────────────── -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="HOW IT WORKS / CÓMO FUNCIONA"
+            android:textColor="@color/text_gray"
+            android:textSize="12sp"
+            android:letterSpacing="0.15"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:background="@color/card_bg"
+            android:textColor="@color/text_white"
+            android:textSize="13sp"
+            android:lineSpacingExtra="4dp"
+            android:text="🔴 10% → Shutdown countdown (10 s)  |  Apagado (cuenta regresiva 10 s)\n\n🟠 15% → Screen lock 1 min or until ≥40%  |  Pantalla bloqueada 1 min\n\n🟡 20% → Full-screen charge warning  |  Aviso de carga a pantalla completa\n\nAll alerts reset once battery recovers.\nLas alertas se reanudan cuando la batería se recupera." />
+
+    </LinearLayout>
+</ScrollView>

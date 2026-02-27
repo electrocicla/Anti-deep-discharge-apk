@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--  Alert 15 % – deep discharge risk, screen lock 1 min  -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@color/alert15_bg"
+    android:padding="32dp">
+
+    <!-- Warning icon -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="⚠️"
+        android:textSize="80sp"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Battery percentage badge -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="15%"
+        android:textColor="@color/text_white"
+        android:textSize="52sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="4dp" />
+
+    <View
+        android:layout_width="80dp"
+        android:layout_height="3dp"
+        android:background="@color/text_white"
+        android:layout_marginBottom="28dp"
+        android:alpha="0.6" />
+
+    <!-- Primary message (language-detected) -->
+    <TextView
+        android:id="@+id/tv_primary_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/alert15_en"
+        android:textColor="@color/text_white"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Secondary message (other language) -->
+    <TextView
+        android:id="@+id/tv_secondary_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/alert15_es"
+        android:textColor="#CCFFFFFF"
+        android:textSize="17sp"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:layout_marginBottom="32dp" />
+
+    <!-- Lock info -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="🔒  Screen locked until ≥ 40% charge\n🔒  Pantalla bloqueada hasta ≥ 40% de carga"
+        android:textColor="#FFFDE7"
+        android:textSize="14sp"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:layout_marginBottom="20dp" />
+
+    <!-- Countdown timer  -->
+    <TextView
+        android:id="@+id/tv_timer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Unlocking in 60s"
+        android:textColor="#FFFDE7"
+        android:textSize="16sp"
+        android:textStyle="italic" />
+
+</LinearLayout>

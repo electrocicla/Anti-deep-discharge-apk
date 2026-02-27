@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Battery + shield icon used as the launcher foreground -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Battery body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,28 L36,24 A4,4 0 0 1 40,20 L68,20 A4,4 0 0 1 72,24 L72,28 L76,28 A4,4 0 0 1 80,32 L80,80 A4,4 0 0 1 76,84 L32,84 A4,4 0 0 1 28,80 L28,32 A4,4 0 0 1 32,28 Z" />
+
+    <!-- Inner battery fill (orange = low) -->
+    <path
+        android:fillColor="#E65100"
+        android:pathData="M34,34 L74,34 L74,78 L34,78 Z" />
+
+    <!-- Lightning bolt (white) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M58,38 L46,58 L54,58 L50,74 L62,52 L54,52 Z" />
+
+</vector>

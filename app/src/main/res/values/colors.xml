@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- General -->
+    <color name="bg_dark">#121212</color>
+    <color name="card_bg">#1E1E1E</color>
+    <color name="text_white">#FFFFFF</color>
+    <color name="text_gray">#AAAAAA</color>
+    <color name="btn_primary">#1565C0</color>
+    <color name="btn_ok">#2E7D32</color>
+
+    <!-- Alert 20% - amber/orange warning -->
+    <color name="alert20_bg">#E65100</color>
+
+    <!-- Alert 15% - deep orange / red-orange -->
+    <color name="alert15_bg">#BF360C</color>
+
+    <!-- Alert 10% - deep red -->
+    <color name="alert10_bg">#7F0000</color>
+
+    <!-- Notification badge -->
+    <color name="colorPrimary">#1565C0</color>
+    <color name="colorPrimaryDark">#0D47A1</color>
+    <color name="colorAccent">#FF6D00</color>
+</resources>

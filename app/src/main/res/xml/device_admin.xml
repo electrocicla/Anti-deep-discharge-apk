@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Device Administration policies declared by this app.
+    The only policy enforced is USES_POLICY_FORCE_LOCK (lockNow) which is
+    called when battery drops to 15 % to prevent user dismissal.
+-->
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <force-lock />
+    </uses-policies>
+</device-admin>

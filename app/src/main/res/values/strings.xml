@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anti Deep Discharge</string>
+
+    <!-- ═══ ALERT 20 % ═══════════════════════════════════════════════════════ -->
+    <string name="alert20_en">You MUST charge your battery now up to 80% for better battery life safety.</string>
+    <string name="alert20_es">DEBES cargar tu batería hasta el 80% para prolongar su vida útil y garantizar su seguridad.</string>
+
+    <!-- ═══ ALERT 15 % ═══════════════════════════════════════════════════════ -->
+    <string name="alert15_en">YOU MUST CHARGE THE PHONE NOW.\nRISK OF DEEP BATTERY DISCHARGE!</string>
+    <string name="alert15_es">¡DEBES CARGAR EL TELÉFONO AHORA!\n¡RIESGO DE DESCARGA PROFUNDA DE LA BATERÍA!</string>
+
+    <!-- ═══ ALERT 10 % ═══════════════════════════════════════════════════════ -->
+    <string name="alert10_en">The phone is shutting down to protect the battery from deep discharge.</string>
+    <string name="alert10_es">El teléfono se apagará para proteger la batería de una descarga profunda.</string>
+
+</resources>
