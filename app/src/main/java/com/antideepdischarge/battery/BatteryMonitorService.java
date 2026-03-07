@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.os.CountDownTimer;
 import android.os.IBinder;
 
 import androidx.core.app.NotificationCompat;
@@ -23,7 +24,15 @@ public class BatteryMonitorService extends Service {
     public static final String CHANNEL_ID        = "battery_protection_channel";
     private static final int   FOREGROUND_ID     = 1001;
 
+    public static final String ACTION_TRIGGER_ALERT_20 = "com.antideepdischarge.battery.action.TRIGGER_ALERT_20";
+    public static final String ACTION_TRIGGER_ALERT_15 = "com.antideepdischarge.battery.action.TRIGGER_ALERT_15";
+    public static final String ACTION_TRIGGER_ALERT_10 = "com.antideepdischarge.battery.action.TRIGGER_ALERT_10";
+    public static final String ACTION_CANCEL_ALERT_10  = "com.antideepdischarge.battery.action.CANCEL_ALERT_10";
+
     private BatteryReceiver batteryReceiver;
+    private CountDownTimer shutdownCountdown;
+
+    private static volatile boolean shutdownCountdownActive;
 
     // ------------------------------------------------------------------ lifecycle
 
@@ -31,6 +40,7 @@ public class BatteryMonitorService extends Service {
     public void onCreate() {
         super.onCreate();
         createNotificationChannel();
+        BatteryAlertHelper.ensureAlertChannel(this);
         startForeground(FOREGROUND_ID, buildForegroundNotification());
 
         // Register the battery-change receiver dynamically so it fires even when
@@ -42,12 +52,16 @@ public class BatteryMonitorService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && intent.getAction() != null) {
+            handleAction(intent.getAction());
+        }
         // START_STICKY ensures Android restarts us if it kills us for memory.
         return START_STICKY;
     }
 
     @Override
     public void onDestroy() {
+        cancelShutdownCountdown();
         if (batteryReceiver != null) {
             try { unregisterReceiver(batteryReceiver); } catch (Exception ignored) {}
         }
@@ -98,5 +112,91 @@ public class BatteryMonitorService extends Service {
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build();
+    }
+
+    public static boolean isShutdownCountdownActive() {
+        return shutdownCountdownActive;
+    }
+
+    private void handleAction(String action) {
+        switch (action) {
+            case ACTION_TRIGGER_ALERT_20:
+                BatteryAlertHelper.showAlertNotification(
+                        this,
+                        BatteryAlertHelper.NOTIFICATION_ID_20,
+                        "Battery at 20%",
+                        "Charge now and recover to 80% to avoid deep discharge damage.",
+                        Alert20Activity.class,
+                        false,
+                        false
+                );
+                break;
+
+            case ACTION_TRIGGER_ALERT_15:
+                BatteryAlertHelper.showAlertNotification(
+                        this,
+                        BatteryAlertHelper.NOTIFICATION_ID_15,
+                        "Battery at 15%",
+                        "Critical level reached. Charge now. Screen protection has been activated.",
+                        Alert15Activity.class,
+                        true,
+                        true
+                );
+                break;
+
+            case ACTION_TRIGGER_ALERT_10:
+                BatteryAlertHelper.showAlertNotification(
+                        this,
+                        BatteryAlertHelper.NOTIFICATION_ID_10,
+                        "Battery at 10%",
+                        "Critical battery protection countdown started.",
+                        Alert10Activity.class,
+                        true,
+                        true
+                );
+                startShutdownCountdown();
+                break;
+
+            case ACTION_CANCEL_ALERT_10:
+                cancelShutdownCountdown();
+                BatteryAlertHelper.cancelAlertNotification(this, BatteryAlertHelper.NOTIFICATION_ID_10);
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    private void startShutdownCountdown() {
+        if (shutdownCountdown != null) {
+            return;
+        }
+
+        shutdownCountdownActive = true;
+        shutdownCountdown = new CountDownTimer(10_000L, 1_000L) {
+            @Override
+            public void onTick(long millisUntilFinished) {
+                // Countdown is also displayed in the full-screen activity when shown.
+            }
+
+            @Override
+            public void onFinish() {
+                shutdownCountdown = null;
+                shutdownCountdownActive = false;
+                BatteryAlertHelper.executeShutdownProtection(BatteryMonitorService.this);
+                BatteryAlertHelper.cancelAlertNotification(
+                        BatteryMonitorService.this,
+                        BatteryAlertHelper.NOTIFICATION_ID_10
+                );
+            }
+        }.start();
+    }
+
+    private void cancelShutdownCountdown() {
+        if (shutdownCountdown != null) {
+            shutdownCountdown.cancel();
+            shutdownCountdown = null;
+        }
+        shutdownCountdownActive = false;
     }
 }

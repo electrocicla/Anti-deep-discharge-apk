@@ -8,13 +8,14 @@ import android.os.BatteryManager;
 import android.os.Build;
 
 /**
- * Listens to every ACTION_BATTERY_CHANGED broadcast and fires the appropriate
- * alert activity when the battery crosses one of the thresholds (20 / 15 / 10 %).
+ * Listens to every ACTION_BATTERY_CHANGED broadcast and dispatches the
+ * appropriate alert workflow when the battery crosses one of the thresholds
+ * (20 / 15 / 10 %).
  *
  * Alert logic:
- *   ≤ 10 % → Alert10Activity  (10-second countdown then shutdown)
- *   ≤ 15 % → Alert15Activity  (lock screen 1 min or until ≥ 40 %)
- *   ≤ 20 % → Alert20Activity  (full-screen charge-now warning)
+ *   ≤ 10 % → Critical notification + Alert10Activity + shutdown protection
+ *   ≤ 15 % → Immediate screen lock + Alert15Activity notification
+ *   ≤ 20 % → Charge-now notification + Alert20Activity entry point
  *
  * Each alert is shown only ONCE per discharge cycle.  The flags reset when the
  * battery rises back above the recovery thresholds.
@@ -53,10 +54,12 @@ public class BatteryReceiver extends BroadcastReceiver {
         if (pct > RECOVERY_20 && alert20Shown) {
             editor.putBoolean(KEY_ALERT_20, false);
             alert20Shown = false;
+            BatteryAlertHelper.cancelAlertNotification(context, BatteryAlertHelper.NOTIFICATION_ID_20);
         }
         if (pct > RECOVERY_15 && alert15Shown) {
             editor.putBoolean(KEY_ALERT_15, false);
             alert15Shown = false;
+            BatteryAlertHelper.cancelAlertNotification(context, BatteryAlertHelper.NOTIFICATION_ID_15);
         }
         if (pct > RECOVERY_10 && alert10Shown) {
             editor.putBoolean(KEY_ALERT_10, false);
@@ -64,28 +67,38 @@ public class BatteryReceiver extends BroadcastReceiver {
         }
         editor.apply();
 
+        if (pct >= 40 && BatteryMonitorService.isShutdownCountdownActive()) {
+            dispatchServiceAction(context, BatteryMonitorService.ACTION_CANCEL_ALERT_10);
+            BatteryAlertHelper.cancelAlertNotification(context, BatteryAlertHelper.NOTIFICATION_ID_10);
+        }
+
         // ── Fire alerts (highest priority first) ───────────────────────────────
         if (pct <= 10 && !alert10Shown) {
             prefs.edit().putBoolean(KEY_ALERT_10, true).apply();
-            launchAlert(context, Alert10Activity.class);
+            BatteryAlertHelper.cancelAlertNotification(context, BatteryAlertHelper.NOTIFICATION_ID_15);
+            BatteryAlertHelper.cancelAlertNotification(context, BatteryAlertHelper.NOTIFICATION_ID_20);
+            dispatchServiceAction(context, BatteryMonitorService.ACTION_TRIGGER_ALERT_10);
 
         } else if (pct <= 15 && !alert15Shown) {
             prefs.edit().putBoolean(KEY_ALERT_15, true).apply();
-            launchAlert(context, Alert15Activity.class);
+            BatteryAlertHelper.cancelAlertNotification(context, BatteryAlertHelper.NOTIFICATION_ID_20);
+            BatteryAlertHelper.lockDeviceNow(context);
+            dispatchServiceAction(context, BatteryMonitorService.ACTION_TRIGGER_ALERT_15);
 
         } else if (pct <= 20 && !alert20Shown) {
             prefs.edit().putBoolean(KEY_ALERT_20, true).apply();
-            launchAlert(context, Alert20Activity.class);
+            dispatchServiceAction(context, BatteryMonitorService.ACTION_TRIGGER_ALERT_20);
         }
     }
 
     // ──────────────────────────────────────────────────────────────────────────
-    private void launchAlert(Context context, Class<?> activityClass) {
-        Intent i = new Intent(context, activityClass);
-        // These flags are mandatory to start an Activity from a non-Activity context
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                | Intent.FLAG_ACTIVITY_CLEAR_TOP
-                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        context.startActivity(i);
+    private void dispatchServiceAction(Context context, String action) {
+        Intent serviceIntent = new Intent(context, BatteryMonitorService.class);
+        serviceIntent.setAction(action);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.startForegroundService(serviceIntent);
+        } else {
+            context.startService(serviceIntent);
+        }
     }
 }

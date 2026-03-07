@@ -1,9 +1,7 @@
 package com.antideepdischarge.battery;
 
 import android.app.Activity;
-import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -30,10 +28,8 @@ import java.util.Locale;
  * ── Shutdown strategy ──────────────────────────────────────────────────────────
  *   1. Root shell:  su -c "reboot -p"
  *      Works on rooted devices (most custom-ROM devices).
- *   2. System broadcast: android.intent.action.ACTION_REQUEST_SHUTDOWN
- *      Works on some OEM ROMs when the app holds SHUTDOWN permission.
- *   3. PowerManager.goToSleep() – puts screen off / deep sleep on non-root devices.
- *   The device owner/admin lockNow() is also called as a last resort.
+ *   2. Full-screen/heads-up notification entry point on modern Android.
+ *   3. Device-admin / sleep fallback when platform shutdown is not available.
  */
 public class Alert10Activity extends Activity {
 
@@ -110,52 +106,15 @@ public class Alert10Activity extends Activity {
     // ── Shutdown ───────────────────────────────────────────────────────────────
     @SuppressWarnings("deprecation")
     private void shutdownDevice() {
-        // ── Strategy 1: Root shutdown ──────────────────────────────────────────
-        if (tryRootShutdown()) return;
-
-        // ── Strategy 2: System broadcast (works on some OEM / system-signed apps)
-        try {
-            Intent shutdown = new Intent("android.intent.action.ACTION_REQUEST_SHUTDOWN");
-            shutdown.putExtra("android.intent.extra.KEY_CONFIRM", false);
-            shutdown.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(shutdown);
-            return;
-        } catch (Exception ignored) {}
-
-        // ── Strategy 3: Device Admin lockNow (locks screen on all admin-enabled devices)
-        try {
-            DevicePolicyManager dpm =
-                    (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
-            ComponentName admin = new ComponentName(this, AdminReceiver.class);
-            if (dpm != null && dpm.isAdminActive(admin)) {
-                dpm.lockNow();
-                return;
-            }
-        } catch (Exception ignored) {}
-
-        // ── Strategy 4: Hide activity and turn off screen via reflection (hidden API)
-        try {
-            android.os.PowerManager pm =
-                    (android.os.PowerManager) getSystemService(POWER_SERVICE);
-            if (pm != null) {
-                java.lang.reflect.Method m = pm.getClass()
-                        .getMethod("goToSleep", long.class);
-                m.invoke(pm, System.currentTimeMillis());
-            }
-        } catch (Exception ignored) {}
-
-        finish();
-    }
-
-    // Returns true if the root command was dispatched successfully
-    private boolean tryRootShutdown() {
-        try {
-            Process p = Runtime.getRuntime().exec(new String[]{"su", "-c", "reboot -p"});
-            p.waitFor();
-            return true;
-        } catch (Exception e) {
-            return false;
+        Intent cancelIntent = new Intent(this, BatteryMonitorService.class);
+        cancelIntent.setAction(BatteryMonitorService.ACTION_CANCEL_ALERT_10);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(cancelIntent);
+        } else {
+            startService(cancelIntent);
         }
+        BatteryAlertHelper.executeShutdownProtection(this);
+        finish();
     }
 
     // ── Battery watcher: cancel if phone is charged in time ───────────────────
@@ -169,6 +128,13 @@ public class Alert10Activity extends Activity {
                 if (pct >= 40 && !cancelled) {
                     cancelled = true;
                     if (countdownTimer != null) countdownTimer.cancel();
+                    Intent cancelIntent = new Intent(Alert10Activity.this, BatteryMonitorService.class);
+                    cancelIntent.setAction(BatteryMonitorService.ACTION_CANCEL_ALERT_10);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        startForegroundService(cancelIntent);
+                    } else {
+                        startService(cancelIntent);
+                    }
                     SharedPreferences prefs = getSharedPreferences(
                             BatteryReceiver.PREFS, Context.MODE_PRIVATE);
                     prefs.edit()

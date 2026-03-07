@@ -13,7 +13,9 @@ chargers or making the phone permanently unusable.
 
 This app runs as a persistent background service and fires **three escalating alerts**
 when your battery is dangerously low, protecting it from deep-discharge damage before
-it is too late. It is especially useful for:
+it is too late. On modern Android versions it uses **high-priority notifications / full-screen intents**
+instead of forbidden background activity launches, so the protection logic still works on
+Android 10+ and apps targeting recent SDK levels. It is especially useful for:
 
 - Older Android phones whose batteries have lost significant capacity.
 - Devices used as secondary phones, clocks, or fixed installations.
@@ -30,6 +32,25 @@ it is too late. It is especially useful for:
 | **10 %** | Full-screen **10-second countdown** → phone shuts down to protect battery |
 
 All messages are shown in **English AND Spanish** (primary language = device locale).
+
+On Android 10+ / recent target SDKs, the alert entry point is delivered through a
+notification or full-screen intent because Android blocks direct activity launches from
+background services and broadcast receivers.
+
+---
+
+## Modern Android behavior
+
+Recent Android versions do **not** allow apps to open arbitrary activities directly from a
+background `BroadcastReceiver` or `Service`. This project therefore uses the following runtime model:
+
+- `BatteryReceiver` detects the threshold crossing.
+- `BatteryMonitorService` posts a high-priority battery alert notification.
+- At **15 %**, the app also attempts to **lock the device immediately** if Device Admin is active.
+- At **10 %**, the app starts a **service-side fallback countdown**, so protection still runs even if
+    the alert UI is not shown by the system.
+
+This makes the low-battery protections much more reliable on Android 10+ and `targetSdk 34` builds.
 
 ---
 
@@ -91,10 +112,12 @@ The app walks you through three setup steps in its main screen:
 | **Grant Overlay Permission** | Allows alert screens to show above the lock screen |
 | **Activate Device Admin** | Enables `lockNow()` call at 15 % battery |
 | **Disable Battery Optimisation** | Stops Android from killing the background service |
+| **Allow Notifications** | Required on Android 13+ so urgent battery alerts can appear |
 
 Without these steps the app will still run, but:
 - Screen lock at 15 % will only *request* admin instead of locking immediately.
 - The service may be stopped by the OS on some devices.
+- Urgent alerts may be hidden if notifications are denied.
 
 ---
 
@@ -103,13 +126,16 @@ Without these steps the app will still run, but:
 The 10 % shutdown uses the following strategy in order:
 
 1. **Root shell** – `su -c "reboot -p"` (rooted devices only — most MIUI / LineageOS)
-2. **System broadcast** – `ACTION_REQUEST_SHUTDOWN` (some OEM ROMs / system-signed builds)
-3. **Screen off** – `PowerManager.goToSleep()` (all devices — turns screen off)
-4. **Screen lock** – `DevicePolicyManager.lockNow()` (Device Admin fallback)
+2. **System shutdown intent** – `ACTION_REQUEST_SHUTDOWN` (some OEM ROMs / system-signed builds)
+3. **Screen lock** – `DevicePolicyManager.lockNow()` (Device Admin fallback)
+4. **Screen sleep** – `PowerManager.goToSleep()` (best-effort hidden API fallback)
 
 On non-rooted stock Android the phone will go to deep sleep / lock screen rather than
 actually power off (Android restricts shutdown to system apps). The screen-off state still
 protects the battery from further drain.
+
+To improve reliability, the 10 % path also starts a **service-side 10-second fallback countdown**.
+If the battery recovers to **≥ 40 %**, the countdown is cancelled and the alert flags are reset.
 
 ---
 
@@ -124,7 +150,7 @@ protects the battery from further drain.
 | `WAKE_LOCK` | Prevent CPU sleeping mid-alert |
 | `SHUTDOWN` / `REBOOT` | Shutdown at 10 % (system/root only) |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Keep service alive |
-| `POST_NOTIFICATIONS` | Android 13+ foreground service notification |
+| `POST_NOTIFICATIONS` | Android 13+ urgent battery alerts and foreground notification |
 
 ---
 
@@ -136,7 +162,8 @@ app/src/main/
 ├── java/com/antideepdischarge/battery/
 │   ├── MainActivity.java          ← Setup launcher UI
 │   ├── BatteryMonitorService.java ← Persistent foreground service
-│   ├── BatteryReceiver.java       ← Handles ACTION_BATTERY_CHANGED
+│   ├── BatteryReceiver.java       ← Handles ACTION_BATTERY_CHANGED thresholds
+│   ├── BatteryAlertHelper.java    ← Shared alert notification / lock / shutdown helpers
 │   ├── Alert20Activity.java       ← 20 % full-screen warning
 │   ├── Alert15Activity.java       ← 15 % lock-screen alert
 │   ├── Alert10Activity.java       ← 10 % countdown + shutdown
